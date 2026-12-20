@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Invoice | Harbor House</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments :: navigation}"></div>
+<main class="page invoice-page">
+    <section class="page-heading">
+        <div><p class="eyebrow">BILLING</p><h1>Guest invoice</h1><p class="muted">Reservation <span th:text="'#' + ${booking.id}">#1</span></p></div>
+        <button class="button button-secondary no-print" type="button" onclick="window.print()">Print invoice</button>
+    </section>
+    <p class="alert alert-success no-print" th:if="${successMessage}" th:text="${successMessage}"></p>
+    <section class="invoice-layout">
+        <article class="panel invoice-sheet">
+            <div class="invoice-brand"><span class="brand-mark">H</span><div><strong>Harbor House</strong><small>STAY WELL. FEEL AT HOME.</small></div><span class="invoice-label">INVOICE</span></div>
+            <div class="invoice-meta">
+                <div><p class="eyebrow">BILLED TO</p><h2 th:text="${booking.guest.name}">Guest</h2><p th:text="${booking.guest.email}">guest@example.com</p><p th:text="${booking.guest.phoneNumber}">Phone</p></div>
+                <div><p class="eyebrow">STAY DETAILS</p><p>Room <strong th:text="${booking.room.roomNumber}">101</strong> · <span th:text="${booking.room.roomType}">Standard</span></p><p><span th:text="${#temporals.format(booking.checkInDate, 'dd MMM yyyy')}">Date</span> – <span th:text="${#temporals.format(booking.checkOutDate, 'dd MMM yyyy')}">Date</span></p><p th:text="${invoice.nights} + ' night(s)'">2 nights</p></div>
+            </div>
+            <div class="table-wrap invoice-table">
+                <table>
+                    <thead><tr><th>Description</th><th>Quantity</th><th class="amount">Amount</th></tr></thead>
+                    <tbody>
+                    <tr><td>Room charges <small class="table-subtext" th:text="'$' + ${#numbers.formatDecimal(booking.room.pricePerNight, 1, 2)} + ' × ' + ${invoice.nights} + ' night(s)'">Details</small></td><td th:text="${invoice.nights}">2</td><td class="amount" th:text="'$' + ${#numbers.formatDecimal(invoice.roomCharges, 1, 2)}">$240.00</td></tr>
+                    <tr th:each="service : ${booking.additionalServices}"><td th:text="${#strings.replace(service.serviceType, '_', ' ')}">Food</td><td th:text="${service.quantity}">1</td><td class="amount" th:text="'$' + ${#numbers.formatDecimal(service.totalPrice, 1, 2)}">$10.00</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="invoice-totals">
+                <p><span>Room charges</span><strong th:text="'$' + ${#numbers.formatDecimal(invoice.roomCharges, 1, 2)}">$240.00</strong></p>
+                <p><span>Additional services</span><strong th:text="'$' + ${#numbers.formatDecimal(invoice.serviceCharges, 1, 2)}">$0.00</strong></p>
+                <p><span>Tax (<span th:text="${#numbers.formatDecimal(invoice.taxRate * 100, 1, 0)}">10</span>%)</span><strong th:text="'$' + ${#numbers.formatDecimal(invoice.taxAmount, 1, 2)}">$24.00</strong></p>
+                <p class="invoice-total"><span>Total due</span><strong th:text="'$' + ${#numbers.formatDecimal(invoice.total, 1, 2)}">$264.00</strong></p>
+            </div>
+            <p class="invoice-thanks">Thank you for staying with Harbor House.</p>
+        </article>
+        <aside class="panel form-panel no-print" th:if="${booking.status.name() != 'CHECKED_OUT' and booking.status.name() != 'CANCELLED'}">
+            <p class="eyebrow">EXTRAS</p><h2>Add a service</h2><p class="muted">Add food, laundry, or room service to the guest's bill.</p>
+            <form method="post" th:action="@{/bookings/{id}/services(id=${booking.id})}" class="stack-form">
+                <label>Service
+                    <select name="serviceType" required>
+                        <option th:each="type : ${serviceTypes}" th:value="${type}" th:text="${#strings.replace(type, '_', ' ')}">Food</option>
+                    </select>
+                </label>
+                <label>Unit price ($)<input type="number" name="unitPrice" min="0.01" step="0.01" placeholder="15.00" required></label>
+                <label>Quantity<input type="number" name="quantity" min="1" value="1" required></label>
+                <button class="button button-primary full-width" type="submit">Add to invoice</button>
+            </form>
+        </aside>
+    </section>
+</main>
+</body>
+</html>

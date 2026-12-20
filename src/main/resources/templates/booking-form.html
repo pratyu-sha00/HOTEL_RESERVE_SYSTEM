@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>New booking | Harbor House</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments :: navigation}"></div>
+<main class="page narrow-page">
+    <section class="page-heading">
+        <div><p class="eyebrow">RESERVATIONS</p><h1>Create a booking</h1><p class="muted">Choose a guest, room, and stay dates.</p></div>
+        <a class="text-link" th:href="@{/availability}">Search availability first →</a>
+    </section>
+    <article class="panel booking-panel">
+        <form method="post" th:action="@{/bookings}" th:object="${bookingForm}" class="booking-grid">
+            <label class="wide-field">Guest
+                <select th:field="*{guestId}" required>
+                    <option value="">Choose a registered guest</option>
+                    <option th:each="guest : ${guests}" th:value="${guest.id}" th:text="${guest.name + ' · ' + guest.email}">Guest</option>
+                </select>
+            </label>
+            <p class="empty-note wide-field" th:if="${#lists.isEmpty(guests)}">No guests are registered. <a th:href="@{/guests}">Register a guest</a> before booking.</p>
+            <label>Check-in date<input type="date" th:field="*{checkInDate}" required></label>
+            <label>Check-out date<input type="date" th:field="*{checkOutDate}" required></label>
+            <label class="wide-field">Room
+                <select th:field="*{roomId}" required>
+                    <option value="">Choose a room</option>
+                    <option th:each="room : ${rooms}" th:value="${room.id}" th:text="${room.roomNumber + ' · ' + room.roomType + ' · $' + #numbers.formatDecimal(room.pricePerNight, 1, 2) + ' per night'}">Room</option>
+                </select>
+            </label>
+            <p class="empty-note wide-field" th:if="${#lists.isEmpty(rooms)}">No rooms are ready to book. Review <a th:href="@{/rooms}">room management</a>.</p>
+            <div class="wide-field form-actions">
+                <a class="button button-secondary" th:href="@{/bookings}">Cancel</a>
+                <button class="button button-primary" type="submit">Confirm reservation</button>
+            </div>
+        </form>
+    </article>
+    <p class="form-hint">Reservations prevent overlapping stays for the same room. Check-in must be today or later, and check-out must follow check-in.</p>
+</main>
+</body>
+</html>

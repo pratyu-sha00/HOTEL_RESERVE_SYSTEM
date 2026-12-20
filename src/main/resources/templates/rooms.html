@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Rooms | Harbor House</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments :: navigation}"></div>
+<main class="page">
+    <section class="page-heading">
+        <div><p class="eyebrow">PROPERTY</p><h1>Room management</h1><p class="muted">Review room inventory and add new rooms.</p></div>
+        <a class="button button-secondary" th:href="@{/availability}">Check availability</a>
+    </section>
+    <p class="alert alert-success" th:if="${successMessage}" th:text="${successMessage}"></p>
+    <section class="content-grid management-grid">
+        <article class="panel">
+            <div class="panel-heading"><div><p class="eyebrow">INVENTORY</p><h2>All rooms</h2></div><span class="count-pill" th:text="${#lists.size(rooms)} + ' rooms'">0 rooms</span></div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Room</th><th>Type</th><th>Nightly rate</th><th>Status</th><th>Description</th></tr></thead>
+                    <tbody>
+                    <tr th:each="room : ${rooms}">
+                        <td class="strong" th:text="${room.roomNumber}">101</td>
+                        <td th:text="${#strings.capitalize(#strings.toLowerCase(room.roomType))}">Standard</td>
+                        <td th:text="'$' + ${#numbers.formatDecimal(room.pricePerNight, 1, 2)}">$120.00</td>
+                        <td><span class="status" th:classappend="${' status-' + #strings.toLowerCase(room.status)}" th:text="${#strings.capitalize(#strings.toLowerCase(room.status))}">Available</span></td>
+                        <td class="muted" th:text="${room.description}">Room description</td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(rooms)}"><td colspan="5" class="empty-cell">No rooms have been added.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </article>
+        <aside class="panel form-panel">
+            <p class="eyebrow">ROOM SETUP</p><h2>Add a room</h2>
+            <form method="post" th:action="@{/rooms}" th:object="${roomForm}" class="stack-form">
+                <label>Room number<input type="text" th:field="*{roomNumber}" placeholder="e.g. 501" required></label>
+                <p class="field-error" th:if="${#fields.hasErrors('roomNumber')}" th:errors="*{roomNumber}"></p>
+                <label>Room type
+                    <select th:field="*{roomType}" required>
+                        <option th:each="type : ${roomTypes}" th:value="${type}" th:text="${#strings.capitalize(#strings.toLowerCase(type))}">Standard</option>
+                    </select>
+                </label>
+                <label>Price per night ($)<input type="number" th:field="*{pricePerNight}" min="0.01" step="0.01" placeholder="120.00" required></label>
+                <p class="field-error" th:if="${#fields.hasErrors('pricePerNight')}" th:errors="*{pricePerNight}"></p>
+                <button class="button button-primary full-width" type="submit">Add room</button>
+            </form>
+        </aside>
+    </section>
+</main>
+</body>
+</html>

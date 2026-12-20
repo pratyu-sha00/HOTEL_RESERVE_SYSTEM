@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${status} + ' | Harbor House'">Error | Harbor House</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments :: navigation}"></div>
+<main class="page error-page">
+    <article class="panel error-card">
+        <p class="eyebrow">REQUEST COULD NOT BE COMPLETED · <span th:text="${status}">400</span></p>
+        <h1 th:text="${errorMessage}">Something went wrong.</h1>
+        <p class="muted">Review the details and try again. Your existing guest and booking records are unchanged.</p>
+        <a class="button button-primary" th:href="@{/}">Return to dashboard</a>
+    </article>
+</main>
+</body>
+</html>

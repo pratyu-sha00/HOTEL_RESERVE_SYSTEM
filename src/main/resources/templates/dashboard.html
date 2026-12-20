@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dashboard | Harbor House</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments :: navigation}"></div>
+<main class="page">
+    <section class="welcome-row">
+        <div>
+            <p class="eyebrow">HOTEL OVERVIEW</p>
+            <h1>Good day, team</h1>
+            <p class="muted">Here is what is happening at Harbor House today.</p>
+        </div>
+        <a class="button button-primary" th:href="@{/bookings/new}">Create reservation <span>+</span></a>
+    </section>
+
+    <section class="stat-grid" aria-label="Hotel summary">
+        <article class="stat-card">
+            <span class="stat-icon">▦</span>
+            <p>Total rooms</p>
+            <strong th:text="${totalRooms}">0</strong>
+            <small>Across all room types</small>
+        </article>
+        <article class="stat-card">
+            <span class="stat-icon green">✓</span>
+            <p>Available rooms</p>
+            <strong th:text="${availableRooms}">0</strong>
+            <small>Ready for a guest</small>
+        </article>
+        <article class="stat-card">
+            <span class="stat-icon amber">⌂</span>
+            <p>Occupied rooms</p>
+            <strong th:text="${occupiedRooms}">0</strong>
+            <small>Guests currently checked in</small>
+        </article>
+        <article class="stat-card">
+            <span class="stat-icon blue">▤</span>
+            <p>Total bookings</p>
+            <strong th:text="${totalBookings}">0</strong>
+            <small>Reservations on record</small>
+        </article>
+    </section>
+
+    <section class="content-grid">
+        <article class="panel">
+            <div class="panel-heading">
+                <div><p class="eyebrow">LATEST ACTIVITY</p><h2>Recent bookings</h2></div>
+                <a class="text-link" th:href="@{/bookings}">View all</a>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Guest</th><th>Room</th><th>Stay</th><th>Status</th></tr></thead>
+                    <tbody>
+                    <tr th:each="booking : ${recentBookings}">
+                        <td th:text="${booking.guest.name}">Guest</td>
+                        <td th:text="${booking.room.roomNumber}">101</td>
+                        <td th:text="${#temporals.format(booking.checkInDate, 'dd MMM')} + ' – ' + ${#temporals.format(booking.checkOutDate, 'dd MMM')}">Dates</td>
+                        <td><span class="status" th:classappend="${' status-' + #strings.toLowerCase(booking.status)}" th:text="${#strings.replace(booking.status, '_', ' ')}">Reserved</span></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(recentBookings)}"><td colspan="4" class="empty-cell">No reservations yet. Create your first booking to get started.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </article>
+        <aside class="panel quick-panel">
+            <p class="eyebrow">QUICK ACTIONS</p>
+            <h2>Manage your day</h2>
+            <a class="quick-link" th:href="@{/availability}"><span>⌕</span><span><b>Find an available room</b><small>Search dates and room types</small></span><i>→</i></a>
+            <a class="quick-link" th:href="@{/guests}"><span>＋</span><span><b>Register a guest</b><small>Add guest contact details</small></span><i>→</i></a>
+            <a class="quick-link" th:href="@{/rooms}"><span>▦</span><span><b>Manage rooms</b><small>View inventory and add rooms</small></span><i>→</i></a>
+        </aside>
+    </section>
+</main>
+</body>
+</html>

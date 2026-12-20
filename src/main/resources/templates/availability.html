@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Availability | Harbor House</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments :: navigation}"></div>
+<main class="page">
+    <section class="page-heading">
+        <div><p class="eyebrow">ROOM SEARCH</p><h1>Find your guests a room</h1><p class="muted">Search dates to see rooms without an overlapping reservation.</p></div>
+    </section>
+    <article class="panel search-panel">
+        <form method="get" th:action="@{/availability}" class="search-form">
+            <label>Check-in<input type="date" name="checkIn" th:value="${checkIn}" required></label>
+            <label>Check-out<input type="date" name="checkOut" th:value="${checkOut}" required></label>
+            <button type="submit" class="button button-primary">Search rooms</button>
+        </form>
+    </article>
+    <section class="panel results-panel" th:if="${searched}">
+        <div class="panel-heading"><div><p class="eyebrow">SEARCH RESULTS</p><h2>Available for your dates</h2></div><span class="count-pill" th:text="${#lists.size(rooms)} + ' rooms'">0 rooms</span></div>
+        <div class="room-cards" th:if="${!#lists.isEmpty(rooms)}">
+            <article class="room-card" th:each="room : ${rooms}">
+                <div><span class="room-type" th:text="${room.roomType}">STANDARD</span><h3 th:text="'Room ' + ${room.roomNumber}">Room 101</h3><p class="muted" th:text="${room.description}">Description</p></div>
+                <div class="room-card-footer">
+                    <strong th:text="'$' + ${#numbers.formatDecimal(room.pricePerNight, 1, 2)} + ' <small>/ night</small>'">$120 / night</strong>
+                    <a class="button button-primary button-small" th:href="@{/bookings/new(checkInDate=${checkIn},checkOutDate=${checkOut},roomId=${room.id})}">Book room</a>
+                </div>
+            </article>
+        </div>
+        <p class="empty-cell" th:if="${#lists.isEmpty(rooms)}">No rooms are available for this date range. Try different dates.</p>
+    </section>
+</main>
+</body>
+</html>

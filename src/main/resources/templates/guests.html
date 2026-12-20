@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Guests | Harbor House</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments :: navigation}"></div>
+<main class="page">
+    <section class="page-heading">
+        <div><p class="eyebrow">RELATIONSHIPS</p><h1>Guest records</h1><p class="muted">Keep guest contact information ready for reservations.</p></div>
+        <a class="button button-primary" th:href="@{/bookings/new}">New booking <span>+</span></a>
+    </section>
+    <p class="alert alert-success" th:if="${successMessage}" th:text="${successMessage}"></p>
+    <section class="content-grid management-grid">
+        <article class="panel">
+            <div class="panel-heading"><div><p class="eyebrow">DIRECTORY</p><h2>Registered guests</h2></div><span class="count-pill" th:text="${#lists.size(guests)} + ' guests'">0 guests</span></div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Name</th><th>Email</th><th>Phone</th></tr></thead>
+                    <tbody>
+                    <tr th:each="guest : ${guests}">
+                        <td class="strong" th:text="${guest.name}">Guest name</td>
+                        <td th:text="${guest.email}">guest@example.com</td>
+                        <td th:text="${guest.phoneNumber}">555-0101</td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(guests)}"><td colspan="3" class="empty-cell">No guests yet. Register a guest to make a reservation.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </article>
+        <aside class="panel form-panel">
+            <p class="eyebrow">NEW PROFILE</p><h2>Register a guest</h2>
+            <form method="post" th:action="@{/guests}" th:object="${guestForm}" class="stack-form">
+                <label>Full name<input type="text" th:field="*{name}" placeholder="e.g. Asha Patel" required></label>
+                <p class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></p>
+                <label>Email address<input type="email" th:field="*{email}" placeholder="guest@example.com" required></label>
+                <p class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
+                <label>Phone number<input type="tel" th:field="*{phoneNumber}" placeholder="+1 555 0101" required></label>
+                <p class="field-error" th:if="${#fields.hasErrors('phoneNumber')}" th:errors="*{phoneNumber}"></p>
+                <button class="button button-primary full-width" type="submit">Save guest profile</button>
+            </form>
+        </aside>
+    </section>
+</main>
+</body>
+</html>

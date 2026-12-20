@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<header class="topbar" th:fragment="navigation">
+    <script defer th:src="@{/js/app.js}"></script>
+    <a class="brand" th:href="@{/}">
+        <span class="brand-mark">H</span>
+        <span>Harbor House <small>HOTEL MANAGEMENT</small></span>
+    </a>
+    <nav class="main-nav" aria-label="Main navigation">
+        <a th:href="@{/}">Dashboard</a>
+        <a th:href="@{/availability}">Availability</a>
+        <a th:href="@{/rooms}">Rooms</a>
+        <a th:href="@{/guests}">Guests</a>
+        <a th:href="@{/bookings}">Bookings</a>
+    </nav>
+    <a class="button button-primary top-action" th:href="@{/bookings/new}">New booking <span>+</span></a>
+</header>
+</body>
+</html>
